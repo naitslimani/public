@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Backend Portal</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+        iframe {
+            height: 100%;
+            width: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="portal" src=""></iframe>
+
+    <script>
+        const base = "https://ssl.35.209.231.66.sslip.io";
+
+        // Get path from URL parameter ?path=
+        // Example: index.html?path=/pages/
+        // Example: index.html?path=/newapp/
+        const params = new URLSearchParams(window.location.search);
+        let path = params.get("path") || "/";
+
+        // Make sure it starts with /
+        if (!path.startsWith("/")) {
+            path = "/" + path;
+        }
+
+        document.getElementById("portal").src = base + path;
+    </script>
+</body>
+</html>
