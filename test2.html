@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Login Test</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 400px; margin: auto; }
+        div { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; cursor: pointer; }
+        #output { margin-top: 20px; white-space: pre-wrap; background-color: #f4f4f4; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h2>Login Test</h2>
+    
+    <div>
+        <label>Username or Email:</label>
+        <input type="text" id="username" required>
+    </div>
+    
+    <div>
+        <label>Password:</label>
+        <input type="password" id="password" required>
+    </div>
+    
+    <button onclick="loginUser()">Log In</button>
+    
+    <div id="output"></div>
+
+    <script>
+        const API_BASE = 'https://ssl.35.209.231.66.sslip.io/fastapi';
+
+        async function loginUser() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const output = document.getElementById('output');
+
+            output.innerText = 'Logging in... Please wait.';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    const token = data.access_token;
+                    localStorage.setItem('auth_token', token);
+                    output.innerText = 'Login successful!\n\nToken stored in localStorage:\n' + token;
+
+                    // Verify against protected route immediately
+                    testProtected(token);
+                } else {
+                    output.innerText = 'Error (' + res.status + '): ' + (data.detail || JSON.stringify(data));
+                }
+            } catch (err) {
+                output.innerText = 'Network Error: ' + err.message;
+            }
+        }
+
+        async function testProtected(token) {
+            const output = document.getElementById('output');
+            try {
+                const res = await fetch(`${API_BASE}/api/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    output.innerText += '\n\nProtected endpoint reached successfully!\nUser profile: ' + JSON.stringify(data, null, 2);
+                } else {
+                    output.innerText += '\n\nProtected request failed: ' + (data.detail || JSON.stringify(data));
+                }
+            } catch (err) {
+                output.innerText += '\n\nProtected request network error: ' + err.message;
+            }
+        }
+    </script>
+</body>
+</html>
