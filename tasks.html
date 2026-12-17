@@ -1,106 +1,509 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Protected Task Manager</title>
-<style>
-body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 20px; }
-.form-group { margin-bottom: 15px; }
-input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; }
-button { padding: 10px 15px; cursor: pointer; }
-#auth-section, #task-section { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
-ul { list-style: none; padding: 0; }
-li { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protected Task Manager</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 24px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin: 0 0 16px;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+    .btn-danger:hover {
+      background: #fef2f2;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .status.logged-in {
+      color: var(--success);
+    }
+
+    #message {
+      min-height: 1.4em;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    #message.error { color: var(--danger); }
+    #message.success { color: var(--success); }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    li:last-child { border-bottom: none; }
+
+    .task-title {
+      flex: 1;
+      word-break: break-word;
+    }
+    .task-title.completed {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 12px 0;
+    }
+
+    #auth-section.hidden,
+    #task-section.hidden {
+      display: none;
+    }
+  </style>
 </head>
 <body>
-<h2>Protected Task Manager</h2>
-<!-- Auth Section -->
-<div id="auth-section">
-<h3>Login</h3>
-<div class="form-group">
-<input type="text" id="username" placeholder="Username">
-</div>
-<div class="form-group">
-<input type="text" id="password" placeholder="Password">
-</div>
-<button onclick="login()">Log In</button>
-<button onclick="logout()">Log Out</button>
-</div>
-<!-- Task Section -->
-<div id="task-section">
-<h3>My Tasks</h3>
-<div class="form-group">
-<input type="text" id="task-input" placeholder="New task...">
-</div>
-<button onclick="createTask()">Add Task</button>
-<ul id="task-list"></ul>
-</div>
-<script>
-const API_BASE = 'https://ssl.35.209.231.66.sslip.io/fastapi';
-async function login() {
-const username = document.getElementById('username').value;
-const password = document.getElementById('password').value;
-const res = await fetch(⁠${API_BASE}/api/auth/login⁠, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ username, password })
-});
-if (res.ok) {
-const data = await res.json();
-localStorage.setItem('auth_token', data.access_token);
-alert('Logged in!');
-loadTasks();
-} else {
-alert('Login failed');
-}
-}
-function logout() {
-localStorage.removeItem('auth_token');
-document.getElementById('task-list').innerHTML = '';
-alert('Logged out');
-}
-async function loadTasks() {
-const token = localStorage.getItem('auth_token');
-if (!token) return;
-const res = await fetch(⁠${API_BASE}/records?type=task⁠, {
-headers: { 'Authorization': ⁠Bearer ${token}⁠ }
-});
-if (res.ok) {
-const tasks = await res.json();
-const list = document.getElementById('task-list');
-list.innerHTML = '';
-tasks.forEach(t => {
-const li = document.createElement('li');
-li.textContent = t.data.title || 'Task';
-list.appendChild(li);
-});
-}
-}
-async function createTask() {
-const token = localStorage.getItem('auth_token');
-if (!token) return alert('Please log in first');
-const title = document.getElementById('task-input').value;
-if (!title) return;
-const res = await fetch(⁠${API_BASE}/records⁠, {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json',
-'Authorization': ⁠Bearer ${token}⁠
-},
-body: JSON.stringify({
-type: 'task',
-data: { title: title, completed: false }
-})
-});
-if (res.ok) {
-document.getElementById('task-input').value = '';
-loadTasks();
-} else {
-alert('Failed to create task');
-}
-}
-</script>
+  <h1>Protected Task Manager</h1>
+
+  <div id="message"></div>
+
+  <!-- Auth -->
+  <div id="auth-section" class="card">
+    <h2>Login</h2>
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="Username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="login-btn" onclick="login()">Log In</button>
+      <button class="btn-secondary" id="logout-btn" onclick="logout()" style="display:none">Log Out</button>
+    </div>
+  </div>
+
+  <!-- Tasks -->
+  <div id="task-section" class="card hidden">
+    <h2>My Tasks</h2>
+    <p class="status" id="status">Not logged in</p>
+
+    <div class="form-group">
+      <input type="text" id="task-input" placeholder="What needs to be done?" autocomplete="off">
+    </div>
+    <button class="btn-primary" id="add-btn" onclick="createTask()">Add Task</button>
+
+    <ul id="task-list"></ul>
+  </div>
+
+  <script>
+    const API_BASE = 'https://ssl.35.209.231.66.sslip.io/fastapi';
+
+    // Elements
+    const usernameEl = document.getElementById('username');
+    const passwordEl = document.getElementById('password');
+    const taskInput = document.getElementById('task-input');
+    const taskList = document.getElementById('task-list');
+    const messageEl = document.getElementById('message');
+    const statusEl = document.getElementById('status');
+    const authSection = document.getElementById('auth-section');
+    const taskSection = document.getElementById('task-section');
+    const loginBtn = document.getElementById('login-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const addBtn = document.getElementById('add-btn');
+
+    function showMessage(text, type = '') {
+      messageEl.textContent = text;
+      messageEl.className = type;
+      if (text) {
+        setTimeout(() => {
+          if (messageEl.textContent === text) {
+            messageEl.textContent = '';
+            messageEl.className = '';
+          }
+        }, 4000);
+      }
+    }
+
+    function getToken() {
+      return localStorage.getItem('auth_token');
+    }
+
+    function setLoggedIn(isLoggedIn) {
+      if (isLoggedIn) {
+        statusEl.textContent = 'Logged in';
+        statusEl.classList.add('logged-in');
+        loginBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-block';
+        taskSection.classList.remove('hidden');
+        // Keep auth card visible so user can still log out easily
+      } else {
+        statusEl.textContent = 'Not logged in';
+        statusEl.classList.remove('logged-in');
+        loginBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
+        taskSection.classList.add('hidden');
+        taskList.innerHTML = '';
+      }
+    }
+
+    async function login() {
+      const username = usernameEl.value.trim();
+      const password = passwordEl.value;
+
+      if (!username || !password) {
+        showMessage('Please enter username and password', 'error');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      showMessage('Logging in…');
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || 'Login failed');
+        }
+
+        const data = await res.json();
+        localStorage.setItem('auth_token', data.access_token);
+        passwordEl.value = '';
+        setLoggedIn(true);
+        showMessage('Logged in successfully', 'success');
+        await loadTasks();
+      } catch (err) {
+        showMessage(err.message || 'Login failed', 'error');
+        setLoggedIn(false);
+      } finally {
+        loginBtn.disabled = false;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('auth_token');
+      setLoggedIn(false);
+      showMessage('Logged out', 'success');
+    }
+
+    async function loadTasks() {
+      const token = getToken();
+      if (!token) {
+        setLoggedIn(false);
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/records?type=task`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (res.status === 401) {
+          logout();
+          showMessage('Session expired – please log in again', 'error');
+          return;
+        }
+
+        if (!res.ok) throw new Error('Failed to load tasks');
+
+        const tasks = await res.json();
+        renderTasks(tasks);
+        setLoggedIn(true);
+      } catch (err) {
+        showMessage(err.message || 'Could not load tasks', 'error');
+      }
+    }
+
+    function renderTasks(tasks) {
+      taskList.innerHTML = '';
+
+      if (!tasks || tasks.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'empty';
+        empty.textContent = 'No tasks yet. Add one above!';
+        taskList.appendChild(empty);
+        return;
+      }
+
+      tasks.forEach(t => {
+        const li = document.createElement('li');
+        const title = t.data?.title || 'Untitled task';
+        const completed = !!t.data?.completed;
+        const id = t.id;
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'task-title' + (completed ? ' completed' : '');
+        titleSpan.textContent = title;
+
+        const actions = document.createElement('div');
+        actions.className = 'task-actions';
+
+        // Toggle complete
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'btn-secondary';
+        toggleBtn.style.padding = '4px 8px';
+        toggleBtn.style.fontSize = '0.8rem';
+        toggleBtn.textContent = completed ? 'Undo' : 'Done';
+        toggleBtn.onclick = () => toggleComplete(id, !completed, title);
+
+        // Delete
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-danger';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => deleteTask(id);
+
+        actions.append(toggleBtn, delBtn);
+        li.append(titleSpan, actions);
+        taskList.appendChild(li);
+      });
+    }
+
+    async function createTask() {
+      const token = getToken();
+      if (!token) {
+        showMessage('Please log in first', 'error');
+        return;
+      }
+
+      const title = taskInput.value.trim();
+      if (!title) {
+        showMessage('Task cannot be empty', 'error');
+        return;
+      }
+
+      addBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE}/records`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            type: 'task',
+            data: { title, completed: false }
+          })
+        });
+
+        if (res.status === 401) {
+          logout();
+          showMessage('Session expired – please log in again', 'error');
+          return;
+        }
+
+        if (!res.ok) throw new Error('Failed to create task');
+
+        taskInput.value = '';
+        showMessage('Task added', 'success');
+        await loadTasks();
+      } catch (err) {
+        showMessage(err.message || 'Failed to create task', 'error');
+      } finally {
+        addBtn.disabled = false;
+      }
+    }
+
+    async function toggleComplete(id, completed, title) {
+      const token = getToken();
+      if (!token) return;
+
+      try {
+        // Adjust the endpoint / payload if your API uses a different update pattern
+        const res = await fetch(`${API_BASE}/records/${id}`, {
+          method: 'PUT', // or PATCH depending on your backend
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            type: 'task',
+            data: { title, completed }
+          })
+        });
+
+        if (res.status === 401) {
+          logout();
+          return;
+        }
+
+        if (!res.ok) throw new Error('Could not update task');
+        await loadTasks();
+      } catch (err) {
+        showMessage(err.message || 'Update failed', 'error');
+      }
+    }
+
+    async function deleteTask(id) {
+      const token = getToken();
+      if (!token) return;
+
+      if (!confirm('Delete this task?')) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/records/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (res.status === 401) {
+          logout();
+          return;
+        }
+
+        if (!res.ok) throw new Error('Could not delete task');
+        showMessage('Task deleted', 'success');
+        await loadTasks();
+      } catch (err) {
+        showMessage(err.message || 'Delete failed', 'error');
+      }
+    }
+
+    // Keyboard support
+    taskInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') createTask();
+    });
+
+    passwordEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') login();
+    });
+
+    // On load: restore session if token exists
+    (function init() {
+      if (getToken()) {
+        setLoggedIn(true);
+        loadTasks();
+      } else {
+        setLoggedIn(false);
+      }
+    })();
+  </script>
 </body>
 </html>
