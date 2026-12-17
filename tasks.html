@@ -36,7 +36,7 @@
       line-height: 1.5;
     }
 
-    /* ========== HEADER ========== */
+    /* Header */
     .header {
       display: flex;
       align-items: center;
@@ -47,6 +47,8 @@
       position: sticky;
       top: 0;
       z-index: 50;
+      gap: 16px;
+      flex-wrap: wrap;
     }
     .logo {
       display: flex;
@@ -54,6 +56,7 @@
       gap: 10px;
       font-weight: 700;
       font-size: 1.25rem;
+      flex-shrink: 0;
     }
     .logo-icon {
       width: 32px; height: 32px;
@@ -62,7 +65,52 @@
       display: grid; place-items: center;
       font-size: 16px;
     }
-    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .header-center {
+      flex: 1;
+      max-width: 420px;
+      min-width: 200px;
+    }
+    .search-wrap {
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 14px 9px 38px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .search-wrap input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 6px;
+      display: none;
+    }
+    .search-clear.visible { display: block; }
+    .header-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
     .user-badge {
       font-size: 0.85rem;
       color: var(--muted);
@@ -71,7 +119,7 @@
       border-radius: 20px;
     }
 
-    /* ========== BUTTONS ========== */
+    /* Buttons */
     button {
       font-family: inherit;
       font-weight: 500;
@@ -96,11 +144,15 @@
       border: 1px solid var(--border);
     }
     .btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
-    .btn-danger { background: transparent; color: var(--danger); }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(239,68,68,0.4);
+    }
     .btn-danger:hover { background: rgba(239,68,68,0.15); }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
 
-    /* ========== AUTH SCREEN ========== */
+    /* Auth */
     .auth-screen {
       min-height: calc(100vh - 65px);
       display: grid;
@@ -143,17 +195,23 @@
     }
     textarea { resize: vertical; min-height: 90px; }
 
-    /* ========== BOARD ========== */
+    /* Board */
     .board-wrap { padding: 24px 28px 40px; }
     .board-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
       gap: 12px;
     }
     .board-toolbar h1 { font-size: 1.35rem; font-weight: 600; }
+    .search-result-info {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      min-height: 1.2em;
+    }
     .columns {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -162,6 +220,7 @@
     }
     @media (max-width: 900px) {
       .columns { grid-template-columns: 1fr; }
+      .header-center { max-width: 100%; order: 3; width: 100%; }
     }
 
     .column {
@@ -216,26 +275,26 @@
       border-radius: 8px;
     }
 
-    /* ========== CARD ========== */
+    /* Card */
     .card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
       cursor: grab;
-      transition: box-shadow 0.15s, transform 0.15s;
+      transition: box-shadow 0.15s, transform 0.15s, opacity 0.15s;
       position: relative;
     }
     .card:hover {
       box-shadow: 0 6px 20px rgba(0,0,0,0.3);
       border-color: var(--surface-2);
     }
-    .card.dragging { opacity: 0.5; cursor: grabbing; }
+    .card.dragging { opacity: 0.45; cursor: grabbing; }
     .card-title {
       font-weight: 600;
       font-size: 0.95rem;
       margin-bottom: 6px;
-      padding-right: 24px;
+      padding-right: 56px;
     }
     .card-desc {
       font-size: 0.8rem;
@@ -291,16 +350,16 @@
       opacity: 0;
       transition: opacity 0.15s;
       display: flex;
-      gap: 2px;
+      gap: 6px;
     }
     .card:hover .card-actions { opacity: 1; }
     .icon-btn {
-      width: 28px; height: 28px;
+      width: 30px; height: 30px;
       display: grid; place-items: center;
       background: var(--surface-2);
       border-radius: 6px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 14px;
     }
     .icon-btn:hover { color: var(--text); background: var(--border); }
 
@@ -311,7 +370,7 @@
       padding: 32px 12px;
     }
 
-    /* ========== MODAL ========== */
+    /* Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -330,7 +389,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: var(--shadow);
@@ -349,9 +408,16 @@
     .modal-footer {
       padding: 16px 24px 20px;
       display: flex;
-      justify-content: flex-end;
-      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .modal-footer-right {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;
     }
     .row-2 {
       display: grid;
@@ -397,7 +463,19 @@
       padding: 0 2px;
     }
 
-    /* ========== TOAST ========== */
+    .view-field { margin-bottom: 18px; }
+    .view-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .view-value { font-size: 0.95rem; color: var(--text); white-space: pre-wrap; }
+    .view-value.empty { color: var(--muted); font-style: italic; }
+    .view-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
     #toast {
       position: fixed;
       bottom: 24px;
@@ -421,12 +499,21 @@
   </style>
 </head>
 <body>
-  <!-- Header -->
   <header class="header">
     <div class="logo">
       <div class="logo-icon">📋</div>
       TaskFlow
     </div>
+
+    <!-- Global search (visible only when logged in) -->
+    <div class="header-center hidden" id="search-area">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="global-search" placeholder="Search tasks by keyword, tag…" autocomplete="off">
+        <button type="button" class="search-clear" id="search-clear" title="Clear">✕</button>
+      </div>
+    </div>
+
     <div class="header-actions">
       <span class="user-badge hidden" id="user-badge"></span>
       <button class="btn btn-ghost btn-sm hidden" id="logout-btn" onclick="logout()">Log out</button>
@@ -456,10 +543,9 @@
   <div id="board-screen" class="board-wrap hidden">
     <div class="board-toolbar">
       <h1>Kanban Board</h1>
-      <button class="btn btn-primary" onclick="openModal()">
-        + New Task
-      </button>
+      <button class="btn btn-primary" onclick="openCreateModal()">+ New Task</button>
     </div>
+    <div class="search-result-info" id="search-info"></div>
 
     <div class="columns" id="columns">
       <div class="column" data-status="todo">
@@ -486,12 +572,30 @@
     </div>
   </div>
 
-  <!-- Create / Edit Modal -->
-  <div class="modal-overlay" id="modal">
+  <!-- VIEW MODAL -->
+  <div class="modal-overlay" id="view-modal">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="modal-title">New Task</h3>
-        <button class="icon-btn" onclick="closeModal()">✕</button>
+        <h3>Task details</h3>
+        <button class="icon-btn" onclick="closeViewModal()">✕</button>
+      </div>
+      <div class="modal-body" id="view-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="view-delete-btn" onclick="confirmDeleteFromView()">Delete task</button>
+        <div class="modal-footer-right">
+          <button class="btn btn-ghost" onclick="closeViewModal()">Close</button>
+          <button class="btn btn-primary" onclick="switchToEdit()">Edit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE / EDIT MODAL -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">New Task</h3>
+        <button class="icon-btn" onclick="closeEditModal()">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="edit-id">
@@ -533,8 +637,11 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-primary" id="save-btn" onclick="saveTask()">Save Task</button>
+        <button class="btn btn-danger hidden" id="edit-delete-btn" onclick="confirmDeleteFromEdit()">Delete task</button>
+        <div class="modal-footer-right">
+          <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+          <button class="btn btn-primary" id="save-btn" onclick="saveTask()">Save Task</button>
+        </div>
       </div>
     </div>
   </div>
@@ -544,12 +651,12 @@
   <script>
     const API_BASE = 'https://ssl.35.209.231.66.sslip.io/fastapi';
 
-    // State
     let tasks = [];
     let currentTags = [];
     let dragId = null;
+    let viewingTaskId = null;
+    let searchQuery = '';
 
-    // Tag color rotation
     const TAG_COLORS = ['blue', 'green', 'purple', 'orange', 'red'];
     function tagColor(tag) {
       let h = 0;
@@ -557,7 +664,6 @@
       return TAG_COLORS[Math.abs(h) % TAG_COLORS.length];
     }
 
-    // ---------- UI helpers ----------
     function toast(msg, type = 'info') {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -571,6 +677,7 @@
       document.getElementById('auth-screen').classList.toggle('hidden', loggedIn);
       document.getElementById('board-screen').classList.toggle('hidden', !loggedIn);
       document.getElementById('logout-btn').classList.toggle('hidden', !loggedIn);
+      document.getElementById('search-area').classList.toggle('hidden', !loggedIn);
       const badge = document.getElementById('user-badge');
       badge.classList.toggle('hidden', !loggedIn);
       badge.textContent = username ? `@${username}` : 'Signed in';
@@ -611,6 +718,9 @@
       localStorage.removeItem('auth_token');
       localStorage.removeItem('username');
       tasks = [];
+      searchQuery = '';
+      document.getElementById('global-search').value = '';
+      document.getElementById('search-clear').classList.remove('visible');
       setAuthUI(false);
       toast('Logged out', 'info');
     }
@@ -660,24 +770,58 @@
       };
     }
 
+    // ---------- Search ----------
+    function getFilteredTasks() {
+      if (!searchQuery.trim()) return tasks;
+      const q = searchQuery.trim().toLowerCase();
+      const terms = q.split(/\s+/).filter(Boolean);
+
+      return tasks.filter(t => {
+        const haystack = [
+          t.title,
+          t.description,
+          t.priority,
+          t.status,
+          ...(t.tags || [])
+        ].join(' ').toLowerCase();
+
+        // All terms must match (AND)
+        return terms.every(term => haystack.includes(term));
+      });
+    }
+
+    function updateSearchInfo(filteredCount) {
+      const el = document.getElementById('search-info');
+      if (!searchQuery.trim()) {
+        el.textContent = '';
+        return;
+      }
+      el.textContent = filteredCount === 0
+        ? `No tasks match “${searchQuery}”`
+        : `Showing ${filteredCount} task${filteredCount === 1 ? '' : 's'} matching “${searchQuery}”`;
+    }
+
     // ---------- Render ----------
     function renderBoard() {
+      const filtered = getFilteredTasks();
+      updateSearchInfo(filtered.length);
+
       ['todo', 'in_progress', 'done'].forEach(status => {
         const col = document.getElementById(`col-${status}`);
-        const filtered = tasks.filter(t => t.status === status);
-        document.getElementById(`count-${status}`).textContent = filtered.length;
+        const list = filtered.filter(t => t.status === status);
+        document.getElementById(`count-${status}`).textContent = list.length;
 
-        if (!filtered.length) {
-          col.innerHTML = `<div class="empty-col">No tasks</div>`;
+        if (!list.length) {
+          col.innerHTML = `<div class="empty-col">${searchQuery ? 'No matches' : 'No tasks'}</div>`;
           return;
         }
 
-        col.innerHTML = filtered.map(t => `
+        col.innerHTML = list.map(t => `
           <div class="card" draggable="true" data-id="${t.id}"
                ondragstart="onDragStart(event)" ondragend="onDragEnd(event)">
             <div class="card-actions">
-              <button class="icon-btn" title="Edit" onclick="editTask('${t.id}')">✎</button>
-              <button class="icon-btn" title="Delete" onclick="deleteTask('${t.id}')">🗑</button>
+              <button class="icon-btn" title="View" onclick="event.stopPropagation(); openViewModal('${t.id}')">👁</button>
+              <button class="icon-btn" title="Edit" onclick="event.stopPropagation(); openEditModal('${t.id}')">✎</button>
             </div>
             <div class="card-title">${escapeHtml(t.title)}</div>
             ${t.description ? `<div class="card-desc">${escapeHtml(t.description)}</div>` : ''}
@@ -699,12 +843,16 @@
         .replace(/"/g, '&quot;');
     }
 
-    // ---------- Drag & Drop ----------
+    // ---------- Drag & Drop (change status) ----------
     function onDragStart(e) {
-      dragId = e.target.closest('.card').dataset.id;
-      e.target.closest('.card').classList.add('dragging');
+      const card = e.target.closest('.card');
+      if (!card) return;
+      dragId = card.dataset.id;
+      card.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', dragId);
     }
+
     function onDragEnd(e) {
       e.target.closest('.card')?.classList.remove('dragging');
       document.querySelectorAll('.column-body').forEach(c => c.classList.remove('drag-over'));
@@ -714,6 +862,7 @@
     document.querySelectorAll('.column-body').forEach(col => {
       col.addEventListener('dragover', e => {
         e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
         col.classList.add('drag-over');
       });
       col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
@@ -721,16 +870,19 @@
         e.preventDefault();
         col.classList.remove('drag-over');
         const newStatus = col.dataset.status;
-        if (!dragId) return;
-        const task = tasks.find(t => t.id === dragId);
+        const id = dragId || e.dataTransfer.getData('text/plain');
+        if (!id) return;
+
+        const task = tasks.find(t => t.id === id);
         if (!task || task.status === newStatus) return;
 
-        // Optimistic UI
+        // Optimistic update
+        const prev = task.status;
         task.status = newStatus;
         renderBoard();
 
         try {
-          await api(`/data/task/${dragId}`, {
+          await api(`/data/task/${id}`, {
             method: 'PUT',
             body: JSON.stringify({
               record_data: {
@@ -744,36 +896,105 @@
               }
             })
           });
-          toast('Status updated', 'success');
+          toast(`Moved to ${newStatus.replace('_', ' ')}`, 'success');
         } catch (err) {
+          task.status = prev;
+          renderBoard();
           toast(err.message, 'error');
-          await loadTasks();
         }
       });
     });
 
-    // ---------- Modal ----------
-    function openModal(task = null) {
-      document.getElementById('modal-title').textContent = task ? 'Edit Task' : 'New Task';
-      document.getElementById('edit-id').value = task?.id || '';
-      document.getElementById('f-title').value = task?.title || '';
-      document.getElementById('f-desc').value = task?.description || '';
-      document.getElementById('f-status').value = task?.status || 'todo';
-      document.getElementById('f-priority').value = task?.priority || 'medium';
-      document.getElementById('f-due').value = task?.due || '';
-      currentTags = task?.tags ? [...task.tags] : [];
+    // ---------- View modal ----------
+    function openViewModal(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      viewingTaskId = id;
+
+      const statusLabel = { todo: 'To Do', in_progress: 'In Progress', done: 'Done' }[task.status] || task.status;
+
+      document.getElementById('view-body').innerHTML = `
+        <div class="view-field">
+          <div class="view-label">Title</div>
+          <div class="view-value">${escapeHtml(task.title)}</div>
+        </div>
+        <div class="view-field">
+          <div class="view-label">Description</div>
+          <div class="view-value ${task.description ? '' : 'empty'}">${task.description ? escapeHtml(task.description) : 'No description'}</div>
+        </div>
+        <div class="row-2">
+          <div class="view-field">
+            <div class="view-label">Status</div>
+            <div class="view-value">${statusLabel}</div>
+          </div>
+          <div class="view-field">
+            <div class="view-label">Priority</div>
+            <div class="view-value"><span class="priority ${task.priority}">${task.priority}</span></div>
+          </div>
+        </div>
+        <div class="view-field">
+          <div class="view-label">Due date</div>
+          <div class="view-value ${task.due ? '' : 'empty'}">${task.due || 'Not set'}</div>
+        </div>
+        <div class="view-field">
+          <div class="view-label">Tags</div>
+          <div class="view-tags">
+            ${task.tags.length
+              ? task.tags.map(t => `<span class="tag ${tagColor(t)}">${escapeHtml(t)}</span>`).join('')
+              : '<span class="view-value empty">No tags</span>'}
+          </div>
+        </div>
+      `;
+      document.getElementById('view-modal').classList.add('open');
+    }
+
+    function closeViewModal() {
+      document.getElementById('view-modal').classList.remove('open');
+      viewingTaskId = null;
+    }
+
+    function switchToEdit() {
+      const id = viewingTaskId;
+      closeViewModal();
+      if (id) openEditModal(id);
+    }
+
+    // ---------- Create / Edit ----------
+    function openCreateModal() {
+      document.getElementById('edit-modal-title').textContent = 'New Task';
+      document.getElementById('edit-id').value = '';
+      document.getElementById('f-title').value = '';
+      document.getElementById('f-desc').value = '';
+      document.getElementById('f-status').value = 'todo';
+      document.getElementById('f-priority').value = 'medium';
+      document.getElementById('f-due').value = '';
+      currentTags = [];
       renderTagChips();
-      document.getElementById('modal').classList.add('open');
+      document.getElementById('edit-delete-btn').classList.add('hidden');
+      document.getElementById('edit-modal').classList.add('open');
       document.getElementById('f-title').focus();
     }
 
-    function closeModal() {
-      document.getElementById('modal').classList.remove('open');
+    function openEditModal(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      document.getElementById('edit-modal-title').textContent = 'Edit Task';
+      document.getElementById('edit-id').value = task.id;
+      document.getElementById('f-title').value = task.title;
+      document.getElementById('f-desc').value = task.description;
+      document.getElementById('f-status').value = task.status;
+      document.getElementById('f-priority').value = task.priority;
+      document.getElementById('f-due').value = task.due || '';
+      currentTags = [...task.tags];
+      renderTagChips();
+      document.getElementById('edit-delete-btn').classList.remove('hidden');
+      document.getElementById('edit-modal').classList.add('open');
+      document.getElementById('f-title').focus();
     }
 
-    function editTask(id) {
-      const task = tasks.find(t => t.id === id);
-      if (task) openModal(task);
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.remove('open');
     }
 
     function renderTagChips() {
@@ -831,7 +1052,7 @@
           await api('/data/task', { method: 'POST', body: JSON.stringify(payload) });
           toast('Task created', 'success');
         }
-        closeModal();
+        closeEditModal();
         await loadTasks();
       } catch (e) {
         toast(e.message, 'error');
@@ -840,23 +1061,66 @@
       }
     }
 
-    async function deleteTask(id) {
-      if (!confirm('Delete this task permanently?')) return;
+    // ---------- Safe delete ----------
+    async function performDelete(id) {
       try {
         await api(`/data/task/${id}`, { method: 'DELETE' });
         toast('Task deleted', 'success');
+        closeViewModal();
+        closeEditModal();
         await loadTasks();
       } catch (e) {
         toast(e.message, 'error');
       }
     }
 
+    function confirmDeleteFromView() {
+      if (!viewingTaskId) return;
+      if (confirm('Delete this task permanently?\nThis cannot be undone.')) {
+        performDelete(viewingTaskId);
+      }
+    }
+
+    function confirmDeleteFromEdit() {
+      const id = document.getElementById('edit-id').value;
+      if (!id) return;
+      if (confirm('Delete this task permanently?\nThis cannot be undone.')) {
+        performDelete(id);
+      }
+    }
+
+    // ---------- Search events ----------
+    const searchInput = document.getElementById('global-search');
+    const searchClear = document.getElementById('search-clear');
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      searchClear.classList.toggle('visible', !!searchQuery);
+      renderBoard();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClear.classList.remove('visible');
+      renderBoard();
+      searchInput.focus();
+    });
+
     // Keyboard
     document.getElementById('password').addEventListener('keydown', e => {
       if (e.key === 'Enter') login();
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        closeViewModal();
+        closeEditModal();
+      }
+      // Focus search with /
+      if (e.key === '/' && !e.target.matches('input, textarea, select')) {
+        e.preventDefault();
+        searchInput.focus();
+      }
     });
 
     // Init
