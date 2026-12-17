@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protected Task Manager</title>
+<style>
+body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 20px; }
+.form-group { margin-bottom: 15px; }
+input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; }
+button { padding: 10px 15px; cursor: pointer; }
+#auth-section, #task-section { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
+ul { list-style: none; padding: 0; }
+li { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<h2>Protected Task Manager</h2>
+<!-- Auth Section -->
+<div id="auth-section">
+<h3>Login</h3>
+<div class="form-group">
+<input type="text" id="username" placeholder="Username">
+</div>
+<div class="form-group">
+<input type="text" id="password" placeholder="Password">
+</div>
+<button onclick="login()">Log In</button>
+<button onclick="logout()">Log Out</button>
+</div>
+<!-- Task Section -->
+<div id="task-section">
+<h3>My Tasks</h3>
+<div class="form-group">
+<input type="text" id="task-input" placeholder="New task...">
+</div>
+<button onclick="createTask()">Add Task</button>
+<ul id="task-list"></ul>
+</div>
+<script>
+const API_BASE = 'https://ssl.35.209.231.66.sslip.io/fastapi';
+async function login() {
+const username = document.getElementById('username').value;
+const password = document.getElementById('password').value;
+const res = await fetch(⁠${API_BASE}/api/auth/login⁠, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ username, password })
+});
+if (res.ok) {
+const data = await res.json();
+localStorage.setItem('auth_token', data.access_token);
+alert('Logged in!');
+loadTasks();
+} else {
+alert('Login failed');
+}
+}
+function logout() {
+localStorage.removeItem('auth_token');
+document.getElementById('task-list').innerHTML = '';
+alert('Logged out');
+}
+async function loadTasks() {
+const token = localStorage.getItem('auth_token');
+if (!token) return;
+const res = await fetch(⁠${API_BASE}/records?type=task⁠, {
+headers: { 'Authorization': ⁠Bearer ${token}⁠ }
+});
+if (res.ok) {
+const tasks = await res.json();
+const list = document.getElementById('task-list');
+list.innerHTML = '';
+tasks.forEach(t => {
+const li = document.createElement('li');
+li.textContent = t.data.title || 'Task';
+list.appendChild(li);
+});
+}
+}
+async function createTask() {
+const token = localStorage.getItem('auth_token');
+if (!token) return alert('Please log in first');
+const title = document.getElementById('task-input').value;
+if (!title) return;
+const res = await fetch(⁠${API_BASE}/records⁠, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'Authorization': ⁠Bearer ${token}⁠
+},
+body: JSON.stringify({
+type: 'task',
+data: { title: title, completed: false }
+})
+});
+if (res.ok) {
+document.getElementById('task-input').value = '';
+loadTasks();
+} else {
+alert('Failed to create task');
+}
+}
+</script>
+</body>
+</html>
