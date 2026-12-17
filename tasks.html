@@ -70,9 +70,7 @@
       max-width: 420px;
       min-width: 200px;
     }
-    .search-wrap {
-      position: relative;
-    }
+    .search-wrap { position: relative; }
     .search-wrap input {
       width: 100%;
       padding: 9px 14px 9px 38px;
@@ -151,6 +149,19 @@
     }
     .btn-danger:hover { background: rgba(239,68,68,0.15); }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-status {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .btn-status:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-status.active {
+      background: rgba(59,130,246,0.15);
+      border-color: var(--primary);
+      color: #93c5fd;
+    }
 
     /* Auth */
     .auth-screen {
@@ -201,17 +212,45 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
       gap: 12px;
     }
     .board-toolbar h1 { font-size: 1.35rem; font-weight: 600; }
+
+    /* Quick filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .filter-chip {
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-chip:hover { border-color: var(--primary); color: var(--text); }
+    .filter-chip.active {
+      background: rgba(59,130,246,0.15);
+      border-color: var(--primary);
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
     .search-result-info {
       font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 14px;
       min-height: 1.2em;
     }
+
     .columns {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -223,6 +262,7 @@
       .header-center { max-width: 100%; order: 3; width: 100%; }
     }
 
+    /* Columns with accent bars */
     .column {
       background: var(--surface);
       border-radius: var(--radius);
@@ -230,7 +270,16 @@
       min-height: 420px;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
+    .column-accent {
+      height: 4px;
+      width: 100%;
+    }
+    .column-accent.todo { background: var(--todo); }
+    .column-accent.progress { background: var(--progress); }
+    .column-accent.done { background: var(--done); }
+
     .column-header {
       padding: 14px 16px;
       display: flex;
@@ -275,21 +324,31 @@
       border-radius: 8px;
     }
 
-    /* Card */
+    /* Cards with priority stripe */
     .card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
+      padding: 14px 14px 14px 16px;
       cursor: grab;
-      transition: box-shadow 0.15s, transform 0.15s, opacity 0.15s;
+      transition: box-shadow 0.18s, transform 0.18s, opacity 0.15s;
       position: relative;
+      border-left: 4px solid transparent;
     }
+    .card.priority-high { border-left-color: #ef4444; }
+    .card.priority-medium { border-left-color: #f59e0b; }
+    .card.priority-low { border-left-color: #64748b; }
+
     .card:hover {
-      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      transform: translateY(-2px);
       border-color: var(--surface-2);
     }
-    .card.dragging { opacity: 0.45; cursor: grabbing; }
+    .card.dragging {
+      opacity: 0.4;
+      cursor: grabbing;
+      transform: scale(0.98);
+    }
     .card-title {
       font-weight: 600;
       font-size: 0.95rem;
@@ -343,6 +402,9 @@
       align-items: center;
       gap: 4px;
     }
+    .due.overdue { color: #fca5a5; font-weight: 500; }
+    .due.today { color: #fcd34d; font-weight: 500; }
+
     .card-actions {
       position: absolute;
       top: 10px;
@@ -363,11 +425,45 @@
     }
     .icon-btn:hover { color: var(--text); background: var(--border); }
 
+    /* Empty & loading states */
     .empty-col {
       text-align: center;
       color: var(--muted);
-      font-size: 0.85rem;
-      padding: 32px 12px;
+      font-size: 0.9rem;
+      padding: 40px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .empty-col .empty-icon {
+      font-size: 28px;
+      opacity: 0.5;
+    }
+    .empty-col .empty-hint {
+      font-size: 0.8rem;
+      opacity: 0.7;
+    }
+
+    .skeleton-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      height: 88px;
+      position: relative;
+      overflow: hidden;
+    }
+    .skeleton-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+      animation: shimmer 1.4s infinite;
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
     }
 
     /* Modal */
@@ -475,6 +571,12 @@
     .view-value { font-size: 0.95rem; color: var(--text); white-space: pre-wrap; }
     .view-value.empty { color: var(--muted); font-style: italic; }
     .view-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
 
     #toast {
       position: fixed;
@@ -505,7 +607,6 @@
       TaskFlow
     </div>
 
-    <!-- Global search (visible only when logged in) -->
     <div class="header-center hidden" id="search-area">
       <div class="search-wrap">
         <span class="search-icon">🔍</span>
@@ -545,10 +646,19 @@
       <h1>Kanban Board</h1>
       <button class="btn btn-primary" onclick="openCreateModal()">+ New Task</button>
     </div>
+
+    <!-- Quick filters -->
+    <div class="filters" id="filters">
+      <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">All</button>
+      <button class="filter-chip" data-filter="high" onclick="setFilter('high')">High priority</button>
+      <button class="filter-chip" data-filter="overdue" onclick="setFilter('overdue')">Overdue</button>
+    </div>
+
     <div class="search-result-info" id="search-info"></div>
 
     <div class="columns" id="columns">
       <div class="column" data-status="todo">
+        <div class="column-accent todo"></div>
         <div class="column-header">
           <div class="column-title"><span class="col-dot todo"></span> To Do</div>
           <span class="count-badge" id="count-todo">0</span>
@@ -556,6 +666,7 @@
         <div class="column-body" id="col-todo" data-status="todo"></div>
       </div>
       <div class="column" data-status="in_progress">
+        <div class="column-accent progress"></div>
         <div class="column-header">
           <div class="column-title"><span class="col-dot progress"></span> In Progress</div>
           <span class="count-badge" id="count-in_progress">0</span>
@@ -563,6 +674,7 @@
         <div class="column-body" id="col-in_progress" data-status="in_progress"></div>
       </div>
       <div class="column" data-status="done">
+        <div class="column-accent done"></div>
         <div class="column-header">
           <div class="column-title"><span class="col-dot done"></span> Done</div>
           <span class="count-badge" id="count-done">0</span>
@@ -581,7 +693,7 @@
       </div>
       <div class="modal-body" id="view-body"></div>
       <div class="modal-footer">
-        <button class="btn btn-danger" id="view-delete-btn" onclick="confirmDeleteFromView()">Delete task</button>
+        <button class="btn btn-danger" onclick="confirmDeleteFromView()">Delete task</button>
         <div class="modal-footer-right">
           <button class="btn btn-ghost" onclick="closeViewModal()">Close</button>
           <button class="btn btn-primary" onclick="switchToEdit()">Edit</button>
@@ -656,6 +768,8 @@
     let dragId = null;
     let viewingTaskId = null;
     let searchQuery = '';
+    let activeFilter = 'all'; // all | high | overdue
+    let isLoading = false;
 
     const TAG_COLORS = ['blue', 'green', 'purple', 'orange', 'red'];
     function tagColor(tag) {
@@ -719,8 +833,11 @@
       localStorage.removeItem('username');
       tasks = [];
       searchQuery = '';
+      activeFilter = 'all';
       document.getElementById('global-search').value = '';
       document.getElementById('search-clear').classList.remove('visible');
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      document.querySelector('.filter-chip[data-filter="all"]').classList.add('active');
       setAuthUI(false);
       toast('Logged out', 'info');
     }
@@ -747,12 +864,16 @@
     }
 
     async function loadTasks() {
+      isLoading = true;
+      renderBoard(); // show skeletons
       try {
         const data = await api('/data/task');
         tasks = (data.records || data || []).map(normalizeTask);
-        renderBoard();
       } catch (e) {
         toast(e.message, 'error');
+      } finally {
+        isLoading = false;
+        renderBoard();
       }
     }
 
@@ -770,35 +891,67 @@
       };
     }
 
-    // ---------- Search ----------
-    function getFilteredTasks() {
-      if (!searchQuery.trim()) return tasks;
-      const q = searchQuery.trim().toLowerCase();
-      const terms = q.split(/\s+/).filter(Boolean);
-
-      return tasks.filter(t => {
-        const haystack = [
-          t.title,
-          t.description,
-          t.priority,
-          t.status,
-          ...(t.tags || [])
-        ].join(' ').toLowerCase();
-
-        // All terms must match (AND)
-        return terms.every(term => haystack.includes(term));
-      });
+    // ---------- Filters & search ----------
+    function isOverdue(task) {
+      if (!task.due || task.status === 'done') return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(task.due + 'T00:00:00');
+      return due < today;
     }
 
-    function updateSearchInfo(filteredCount) {
+    function isDueToday(task) {
+      if (!task.due) return false;
+      const today = new Date().toISOString().slice(0, 10);
+      return task.due === today;
+    }
+
+    function getFilteredTasks() {
+      let list = tasks;
+
+      // Quick filter
+      if (activeFilter === 'high') {
+        list = list.filter(t => t.priority === 'high');
+      } else if (activeFilter === 'overdue') {
+        list = list.filter(t => isOverdue(t));
+      }
+
+      // Keyword search
+      if (searchQuery.trim()) {
+        const terms = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        list = list.filter(t => {
+          const haystack = [
+            t.title, t.description, t.priority, t.status, ...(t.tags || [])
+          ].join(' ').toLowerCase();
+          return terms.every(term => haystack.includes(term));
+        });
+      }
+
+      return list;
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.filter === filter);
+      });
+      renderBoard();
+    }
+
+    function updateSearchInfo(count) {
       const el = document.getElementById('search-info');
-      if (!searchQuery.trim()) {
+      const parts = [];
+      if (searchQuery.trim()) parts.push(`matching “${searchQuery}”`);
+      if (activeFilter === 'high') parts.push('high priority');
+      if (activeFilter === 'overdue') parts.push('overdue');
+
+      if (!parts.length) {
         el.textContent = '';
         return;
       }
-      el.textContent = filteredCount === 0
-        ? `No tasks match “${searchQuery}”`
-        : `Showing ${filteredCount} task${filteredCount === 1 ? '' : 's'} matching “${searchQuery}”`;
+      el.textContent = count === 0
+        ? `No tasks ${parts.join(' · ')}`
+        : `Showing ${count} task${count === 1 ? '' : 's'} ${parts.join(' · ')}`;
     }
 
     // ---------- Render ----------
@@ -811,27 +964,55 @@
         const list = filtered.filter(t => t.status === status);
         document.getElementById(`count-${status}`).textContent = list.length;
 
-        if (!list.length) {
-          col.innerHTML = `<div class="empty-col">${searchQuery ? 'No matches' : 'No tasks'}</div>`;
+        if (isLoading) {
+          col.innerHTML = `
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card" style="height:70px"></div>
+          `;
           return;
         }
 
-        col.innerHTML = list.map(t => `
-          <div class="card" draggable="true" data-id="${t.id}"
-               ondragstart="onDragStart(event)" ondragend="onDragEnd(event)">
-            <div class="card-actions">
-              <button class="icon-btn" title="View" onclick="event.stopPropagation(); openViewModal('${t.id}')">👁</button>
-              <button class="icon-btn" title="Edit" onclick="event.stopPropagation(); openEditModal('${t.id}')">✎</button>
+        if (!list.length) {
+          const emptyMsg = searchQuery || activeFilter !== 'all'
+            ? { icon: '🔍', title: 'No matches', hint: 'Try another filter or search term' }
+            : status === 'todo'
+              ? { icon: '📝', title: 'No tasks yet', hint: 'Create one with “+ New Task”' }
+              : status === 'in_progress'
+                ? { icon: '🚀', title: 'Nothing in progress', hint: 'Drag a task here to start' }
+                : { icon: '✅', title: 'Nothing done yet', hint: 'Completed tasks appear here' };
+
+          col.innerHTML = `
+            <div class="empty-col">
+              <div class="empty-icon">${emptyMsg.icon}</div>
+              <div>${emptyMsg.title}</div>
+              <div class="empty-hint">${emptyMsg.hint}</div>
             </div>
-            <div class="card-title">${escapeHtml(t.title)}</div>
-            ${t.description ? `<div class="card-desc">${escapeHtml(t.description)}</div>` : ''}
-            <div class="card-meta">
-              <span class="priority ${t.priority}">${t.priority}</span>
-              ${t.tags.map(tag => `<span class="tag ${tagColor(tag)}">${escapeHtml(tag)}</span>`).join('')}
+          `;
+          return;
+        }
+
+        col.innerHTML = list.map(t => {
+          const dueClass = isOverdue(t) ? 'overdue' : isDueToday(t) ? 'today' : '';
+          const dueLabel = isOverdue(t) ? `Overdue · ${t.due}` : isDueToday(t) ? `Today · ${t.due}` : t.due;
+
+          return `
+            <div class="card priority-${t.priority}" draggable="true" data-id="${t.id}"
+                 ondragstart="onDragStart(event)" ondragend="onDragEnd(event)">
+              <div class="card-actions">
+                <button class="icon-btn" title="View" onclick="event.stopPropagation(); openViewModal('${t.id}')">👁</button>
+                <button class="icon-btn" title="Edit" onclick="event.stopPropagation(); openEditModal('${t.id}')">✎</button>
+              </div>
+              <div class="card-title">${escapeHtml(t.title)}</div>
+              ${t.description ? `<div class="card-desc">${escapeHtml(t.description)}</div>` : ''}
+              <div class="card-meta">
+                <span class="priority ${t.priority}">${t.priority}</span>
+                ${t.tags.map(tag => `<span class="tag ${tagColor(tag)}">${escapeHtml(tag)}</span>`).join('')}
+              </div>
+              ${t.due ? `<div class="due ${dueClass}">📅 ${dueLabel}</div>` : ''}
             </div>
-            ${t.due ? `<div class="due">📅 ${t.due}</div>` : ''}
-          </div>
-        `).join('');
+          `;
+        }).join('');
       });
     }
 
@@ -843,7 +1024,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    // ---------- Drag & Drop (change status) ----------
+    // ---------- Drag & Drop ----------
     function onDragStart(e) {
       const card = e.target.closest('.card');
       if (!card) return;
@@ -876,27 +1057,13 @@
         const task = tasks.find(t => t.id === id);
         if (!task || task.status === newStatus) return;
 
-        // Optimistic update
         const prev = task.status;
         task.status = newStatus;
         renderBoard();
 
         try {
-          await api(`/data/task/${id}`, {
-            method: 'PUT',
-            body: JSON.stringify({
-              record_data: {
-                title: task.title,
-                description: task.description,
-                status: newStatus,
-                priority: task.priority,
-                tags: task.tags,
-                due: task.due,
-                completed: newStatus === 'done'
-              }
-            })
-          });
-          toast(`Moved to ${newStatus.replace('_', ' ')}`, 'success');
+          await updateTaskStatus(task, newStatus);
+          toast(`Moved to ${labelStatus(newStatus)}`, 'success');
         } catch (err) {
           task.status = prev;
           renderBoard();
@@ -905,13 +1072,35 @@
       });
     });
 
-    // ---------- View modal ----------
+    function labelStatus(s) {
+      return { todo: 'To Do', in_progress: 'In Progress', done: 'Done' }[s] || s;
+    }
+
+    async function updateTaskStatus(task, newStatus) {
+      await api(`/data/task/${task.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          record_data: {
+            title: task.title,
+            description: task.description,
+            status: newStatus,
+            priority: task.priority,
+            tags: task.tags,
+            due: task.due,
+            completed: newStatus === 'done'
+          }
+        })
+      });
+    }
+
+    // ---------- View modal (with status buttons) ----------
     function openViewModal(id) {
       const task = tasks.find(t => t.id === id);
       if (!task) return;
       viewingTaskId = id;
 
-      const statusLabel = { todo: 'To Do', in_progress: 'In Progress', done: 'Done' }[task.status] || task.status;
+      const dueClass = isOverdue(task) ? 'overdue' : isDueToday(task) ? 'today' : '';
+      const dueLabel = isOverdue(task) ? `Overdue · ${task.due}` : isDueToday(task) ? `Today · ${task.due}` : (task.due || 'Not set');
 
       document.getElementById('view-body').innerHTML = `
         <div class="view-field">
@@ -925,7 +1114,12 @@
         <div class="row-2">
           <div class="view-field">
             <div class="view-label">Status</div>
-            <div class="view-value">${statusLabel}</div>
+            <div class="view-value">${labelStatus(task.status)}</div>
+            <div class="status-actions">
+              <button class="btn-status ${task.status === 'todo' ? 'active' : ''}" onclick="changeStatusFromView('todo')">To Do</button>
+              <button class="btn-status ${task.status === 'in_progress' ? 'active' : ''}" onclick="changeStatusFromView('in_progress')">In Progress</button>
+              <button class="btn-status ${task.status === 'done' ? 'active' : ''}" onclick="changeStatusFromView('done')">Done</button>
+            </div>
           </div>
           <div class="view-field">
             <div class="view-label">Priority</div>
@@ -934,7 +1128,7 @@
         </div>
         <div class="view-field">
           <div class="view-label">Due date</div>
-          <div class="view-value ${task.due ? '' : 'empty'}">${task.due || 'Not set'}</div>
+          <div class="view-value ${task.due ? '' : 'empty'} ${dueClass}">${dueLabel}</div>
         </div>
         <div class="view-field">
           <div class="view-label">Tags</div>
@@ -946,6 +1140,26 @@
         </div>
       `;
       document.getElementById('view-modal').classList.add('open');
+    }
+
+    async function changeStatusFromView(newStatus) {
+      const task = tasks.find(t => t.id === viewingTaskId);
+      if (!task || task.status === newStatus) return;
+
+      const prev = task.status;
+      task.status = newStatus;
+      openViewModal(task.id); // refresh buttons
+      renderBoard();
+
+      try {
+        await updateTaskStatus(task, newStatus);
+        toast(`Moved to ${labelStatus(newStatus)}`, 'success');
+      } catch (err) {
+        task.status = prev;
+        openViewModal(task.id);
+        renderBoard();
+        toast(err.message, 'error');
+      }
     }
 
     function closeViewModal() {
@@ -1116,10 +1330,13 @@
         closeViewModal();
         closeEditModal();
       }
-      // Focus search with /
       if (e.key === '/' && !e.target.matches('input, textarea, select')) {
         e.preventDefault();
         searchInput.focus();
+      }
+      if (e.key === 'n' && !e.target.matches('input, textarea, select') && getToken()) {
+        e.preventDefault();
+        openCreateModal();
       }
     });
 
